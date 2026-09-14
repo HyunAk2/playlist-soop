@@ -10,16 +10,16 @@
   <style>
     :root { color-scheme: dark; --bg:#0d1210; --panel:#171c19; --panel2:#202821; --line:#303831; --soft:#202720; --text:#f6f6f0; --muted:#adb5ac; --dim:#7f8a82; --accent:#00d66f; --accent2:#d8ff72; --danger:#ff657a; }
     * { box-sizing:border-box; }
-    html,body { margin:0; min-height:100%; background:linear-gradient(135deg,#0d1210 0%,#101914 42%,#182313 100%); color:var(--text); font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif; }
+    html,body { margin:0; height:100%; overflow:hidden; background:linear-gradient(135deg,#0d1210 0%,#101914 42%,#182313 100%); color:var(--text); font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif; }
     body::before { content:""; position:fixed; inset:0; pointer-events:none; background:linear-gradient(115deg,rgba(0,214,111,.12),transparent 32%,rgba(216,255,114,.08) 72%,transparent),linear-gradient(180deg,rgba(255,255,255,.035),transparent 28%); }
     button,input { font:inherit; }
     button { color:inherit; }
-    .app { position:relative; min-height:100vh; display:grid; grid-template-columns:84px minmax(0,1fr); }
+    .app { position:relative; height:100vh; min-height:0; display:grid; grid-template-columns:84px minmax(0,1fr); overflow:hidden; }
     .rail { border-right:1px solid rgba(255,255,255,.08); padding:18px 12px; display:flex; flex-direction:column; align-items:center; gap:16px; background:rgba(9,13,11,.78); backdrop-filter:blur(18px); }
     .mark { width:48px; height:48px; border-radius:16px; border:1px solid rgba(255,255,255,.12); display:grid; place-items:center; font-weight:900; color:#06150d; background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 14px 32px rgba(0,214,111,.18); letter-spacing:-.04em; }
     .rail-btn { width:46px; height:46px; border:0; border-radius:15px; background:transparent; color:#cbd5cc; cursor:pointer; display:grid; place-items:center; font-size:1.15rem; transition:.18s ease; }
     .rail-btn:hover,.rail-btn.active { background:rgba(255,255,255,.09); color:#fff; transform:translateY(-1px); }
-    .page { min-width:0; display:grid; grid-template-rows:auto 1fr; }
+    .page { min-width:0; min-height:0; display:grid; grid-template-rows:auto 1fr; }
     .topbar { height:78px; display:grid; grid-template-columns:minmax(220px,600px) auto; gap:14px; align-items:center; padding:0 26px; border-bottom:1px solid rgba(255,255,255,.08); background:rgba(13,18,16,.45); backdrop-filter:blur(16px); }
     .search { display:flex; align-items:center; gap:10px; min-height:48px; border:1px solid rgba(255,255,255,.11); background:rgba(255,255,255,.075); border-radius:999px; padding:0 8px 0 16px; box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
     .search input { width:100%; border:0; outline:0; color:var(--text); background:transparent; min-height:42px; }
@@ -32,10 +32,13 @@
     .btn:hover { background:rgba(255,255,255,.12); transform:translateY(-1px); }
     .btn.primary { border-color:transparent; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06150d; box-shadow:0 12px 28px rgba(0,214,111,.18); }
     .btn.ghost { min-width:82px; background:rgba(216,255,114,.12); border-color:rgba(216,255,114,.22); color:#efffbd; }
-    .content { min-height:0; padding:24px 26px 26px; display:grid; grid-template-columns:minmax(0,1.38fr) minmax(360px,.82fr); gap:22px; }
+    .icon-btn { width:72px; min-width:72px; height:42px; padding:0; display:grid; place-items:center; text-decoration:none; font-weight:900; letter-spacing:-.05em; }
+    .soop-mark { display:inline-flex; align-items:center; gap:1px; color:#07160e; font-size:.82rem; line-height:1; letter-spacing:-.08em; }
+    .soop-mark .dot { width:7px; height:7px; border-radius:50%; background:#07160e; margin:0 1px; transform:translateY(-.5px); }
+    .content { min-height:0; overflow:hidden; padding:24px 26px 26px; display:grid; grid-template-columns:minmax(0,1.38fr) minmax(360px,.82fr); gap:22px; }
     .player { min-width:0; display:grid; grid-template-rows:auto auto 1fr; gap:18px; }
     .stage { aspect-ratio:16/9; background:#050505; border-radius:18px; overflow:hidden; border:1px solid rgba(255,255,255,.12); box-shadow:0 28px 70px rgba(0,0,0,.35); }
-    iframe { width:100%; height:100%; border:0; display:block; }
+    iframe,video { width:100%; height:100%; border:0; display:block; background:#050505; }
     .now { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:start; }
     .label { color:var(--dim); font-size:.8rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; margin-bottom:8px; }
     h1 { font-size:clamp(1.35rem,2.2vw,2.1rem); line-height:1.2; letter-spacing:-.02em; margin:0; }
@@ -46,27 +49,61 @@
     .round:hover,.round.active { background:rgba(0,214,111,.14); color:var(--accent2); transform:translateY(-1px); }
     .open { margin-left:auto; color:var(--muted); text-decoration:none; font-size:.92rem; }
     .open:hover { color:#fff; }
-    .side { min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(180px,.9fr) auto minmax(220px,1fr) auto; gap:14px; }
+    .side { min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(154px,.78fr) auto minmax(220px,1fr) auto; gap:14px; }
+    .playlists { max-height:132px; padding:5px; overflow:auto; display:grid; gap:5px; }
+    .plist { width:100%; border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.05); border-radius:12px; color:var(--text); min-height:31px; padding:0 6px 0 10px; cursor:pointer; display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:6px; text-align:left; }
+    .plist:hover,.plist.active { background:rgba(216,255,114,.12); border-color:rgba(216,255,114,.28); }
+    .plist-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:760; font-size:.9rem; }
+    .plist-count { color:var(--dim); font-size:.74rem; white-space:nowrap; }
+    .plist-del { width:21px; height:21px; border:0; border-radius:50%; background:transparent; color:var(--dim); cursor:pointer; display:grid; place-items:center; font-size:.85rem; }
+    .plist-del:hover { background:#331d24; color:var(--danger); }
+    .playlist-title { width:100%; border:0; outline:0; background:transparent; color:var(--text); font-size:1.05rem; font-weight:880; letter-spacing:-.02em; padding:0; }
+    .playlist-title::placeholder { color:var(--muted); }
+    .tools { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; }
+    .mini-input,.mini-select { min-height:34px; min-width:0; border:1px solid rgba(255,255,255,.1); border-radius:999px; background:rgba(255,255,255,.065); color:var(--text); outline:0; padding:0 12px; font-size:.84rem; }
+    .mini-select { cursor:pointer; color:#dfe8df; }
+    .mini-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .mini-btn { min-height:34px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.07); border-radius:999px; padding:0 12px; cursor:pointer; color:#dfe8df; font-size:.84rem; font-weight:760; }
+    .mini-btn:hover { background:rgba(216,255,114,.12); border-color:rgba(216,255,114,.28); color:#efffbd; }
+    .hidden-file { display:none; }
     .recent { display:none; gap:8px; flex-wrap:wrap; align-items:center; min-height:30px; }
     .recent.show { display:flex; }
-    .chip { border:1px solid rgba(255,255,255,.11); background:rgba(255,255,255,.07); color:#dbe5dc; border-radius:999px; min-height:30px; padding:0 11px; cursor:pointer; font-size:.82rem; font-weight:720; }
+    .chip { border:1px solid rgba(255,255,255,.11); background:rgba(255,255,255,.07); color:#dbe5dc; border-radius:999px; min-height:30px; padding:0 6px 0 11px; cursor:pointer; font-size:.82rem; font-weight:720; display:inline-flex; align-items:center; gap:7px; }
     .chip:hover { border-color:rgba(216,255,114,.32); color:#efffbd; background:rgba(216,255,114,.11); }
+    .chip-x { width:20px; height:20px; border:0; border-radius:50%; background:rgba(255,255,255,.08); color:#9ca79f; cursor:pointer; display:grid; place-items:center; line-height:1; font-size:.86rem; }
+    .chip-x:hover { color:#06150d; background:var(--accent2); }
     .section-head { display:flex; justify-content:space-between; align-items:end; gap:12px; }
     h2 { margin:0; font-size:1.02rem; letter-spacing:-.01em; }
     .sub { color:var(--dim); font-size:.86rem; }
     .panel { min-height:0; border:1px solid rgba(255,255,255,.1); background:rgba(18,24,20,.78); border-radius:16px; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,.04); }
-    .results,.queue { min-height:0; overflow:auto; }
+    .results,.queue { min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(216,255,114,.35) rgba(255,255,255,.04); }
+    .results::-webkit-scrollbar,.queue::-webkit-scrollbar { width:8px; }
+    .results::-webkit-scrollbar-thumb,.queue::-webkit-scrollbar-thumb { background:rgba(216,255,114,.28); border-radius:999px; }
+    .results { max-height:clamp(170px,34vh,360px); background:linear-gradient(180deg,rgba(24,31,26,.92),rgba(14,19,16,.76)); }
+    .search-drawer { position:fixed; inset:92px 28px 28px 112px; z-index:12; display:none; grid-template-rows:auto 1fr; border:1px solid rgba(255,255,255,.12); border-radius:24px; background:linear-gradient(180deg,rgba(20,27,23,.98),rgba(9,13,11,.96)); box-shadow:0 34px 90px rgba(0,0,0,.55); overflow:hidden; backdrop-filter:blur(16px); }
+    .search-drawer.show { display:grid; }
+    .search-head { min-height:68px; padding:14px 16px 14px 18px; display:flex; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid rgba(255,255,255,.08); }
+    .search-head strong { display:block; font-size:1.05rem; letter-spacing:-.02em; }
+    .search-head span { color:var(--dim); font-size:.88rem; }
+    .search-close { width:38px; height:38px; border:0; border-radius:50%; background:rgba(255,255,255,.08); color:#dfe8df; cursor:pointer; font-size:1.1rem; }
+    .search-close:hover { background:rgba(216,255,114,.14); color:#efffbd; }
+    .search-results { max-height:none; border:0; border-radius:0; background:transparent; }
     .result,.track { display:grid; grid-template-columns:96px minmax(0,1fr) auto; gap:12px; align-items:center; padding:10px; border-bottom:1px solid rgba(255,255,255,.06); }
+    .result { grid-template-columns:86px minmax(0,1fr) 76px; padding:9px 11px; min-height:68px; transition:.14s ease; }
+    .result:hover { background:rgba(255,255,255,.055); }
     .result:last-child,.track:last-child { border-bottom:0; }
     .thumb { width:96px; aspect-ratio:16/9; object-fit:cover; border-radius:10px; background:#262626; }
+    .result .thumb { width:86px; border-radius:10px; }
     .title { font-weight:760; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
     .meta { margin-top:4px; color:var(--dim); font-size:.83rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
-    .tiny { min-height:36px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.08); border-radius:999px; padding:0 12px; cursor:pointer; font-size:.88rem; font-weight:820; transition:.16s ease; }
+    .tiny { min-height:34px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.08); border-radius:999px; padding:0 11px; cursor:pointer; font-size:.84rem; font-weight:820; transition:.16s ease; white-space:nowrap; }
     .tiny:hover { background:linear-gradient(135deg,rgba(0,214,111,.28),rgba(216,255,114,.18)); border-color:rgba(216,255,114,.34); transform:translateY(-1px); }
     .tiny.added { color:#dbff93; background:rgba(0,214,111,.13); border-color:rgba(0,214,111,.35); }
     .track { grid-template-columns:34px 76px minmax(0,1fr) auto; cursor:pointer; }
     .track:hover,.track.current { background:rgba(255,255,255,.07); }
     .track.current { box-shadow:inset 3px 0 var(--accent2); }
+    .track.dragging { opacity:.45; }
+    .track.drop-target { outline:1px solid rgba(216,255,114,.55); outline-offset:-3px; background:rgba(216,255,114,.08); }
     .num { text-align:center; color:var(--dim); font-variant-numeric:tabular-nums; }
     .track .thumb { width:76px; }
     .remove { width:32px; height:32px; border:0; border-radius:8px; background:transparent; color:var(--dim); cursor:pointer; }
@@ -77,10 +114,22 @@
     .manual { padding:0 14px 14px; display:grid; gap:9px; }
     .manual input { width:100%; min-height:40px; border:1px solid var(--line); border-radius:8px; background:#101010; color:var(--text); padding:0 11px; outline:0; }
     .manual input:focus { border-color:#4d4d4d; }
-    .toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%,12px); background:#f1f1f1; color:#101010; border-radius:9px; padding:10px 14px; opacity:0; pointer-events:none; transition:.18s ease; font-weight:750; }
+    .toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%,12px); background:#f1f1f1; color:#101010; border-radius:9px; padding:10px 14px; opacity:0; pointer-events:none; transition:.18s ease; font-weight:750; display:flex; align-items:center; gap:10px; }
     .toast.show { opacity:1; transform:translate(-50%,0); }
-    @media(max-width:980px){ .app{grid-template-columns:1fr}.rail{display:none}.topbar{height:auto;grid-template-columns:1fr;padding:14px}.top-actions{justify-content:stretch}.top-actions .btn{flex:1}.content{padding:14px;grid-template-columns:1fr}.side{grid-template-rows:auto minmax(160px,320px) auto minmax(220px,360px) auto} }
-    @media(max-width:560px){ .result{grid-template-columns:82px minmax(0,1fr)}.result .tiny{grid-column:1/-1}.track{grid-template-columns:24px 64px minmax(0,1fr) 28px;gap:8px;padding:8px}.track .thumb{width:64px}.now{grid-template-columns:1fr}.controls{flex-wrap:wrap}.open{width:100%;margin-left:0} }
+    .toast-action { border:0; border-radius:999px; background:#0d1210; color:#f1f1f1; padding:6px 10px; font-weight:780; font-size:.82rem; cursor:pointer; }
+    .modal { position:fixed; inset:0; z-index:20; display:none; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.48); backdrop-filter:blur(8px); padding:20px; }
+    .modal.show { display:flex; }
+    .sheet { width:min(440px,100%); border:1px solid rgba(255,255,255,.12); border-radius:24px; background:linear-gradient(180deg,rgba(28,36,30,.98),rgba(12,16,14,.98)); box-shadow:0 32px 80px rgba(0,0,0,.55); overflow:hidden; }
+    .sheet-head { padding:18px 18px 12px; display:flex; align-items:start; justify-content:space-between; gap:12px; border-bottom:1px solid rgba(255,255,255,.08); }
+    .sheet-title { font-size:1.05rem; font-weight:900; letter-spacing:-.02em; }
+    .sheet-sub { color:var(--dim); font-size:.86rem; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:320px; }
+    .sheet-close { width:34px; height:34px; border:0; border-radius:50%; background:rgba(255,255,255,.08); color:#dce6dd; cursor:pointer; }
+    .sheet-body { padding:12px; display:grid; gap:8px; max-height:42vh; overflow:auto; }
+    .pick { min-height:48px; border:1px solid rgba(255,255,255,.09); border-radius:15px; background:rgba(255,255,255,.055); color:var(--text); padding:0 13px; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; text-align:left; }
+    .pick:hover { background:rgba(216,255,114,.12); border-color:rgba(216,255,114,.28); }
+    .sheet-new { padding:12px; border-top:1px solid rgba(255,255,255,.08); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+    @media(max-width:980px){ html,body{height:auto;overflow:auto}.app{height:auto;min-height:100vh;grid-template-columns:1fr;overflow:visible}.rail{display:none}.topbar{height:auto;grid-template-columns:1fr;padding:14px}.top-actions{justify-content:stretch}.top-actions .btn{flex:1}.top-actions .icon-btn{flex:0 0 72px}.content{overflow:visible;padding:14px;grid-template-columns:1fr}.side{grid-template-rows:auto minmax(170px,320px) auto minmax(220px,360px) auto}.results{max-height:430px}.search-drawer{inset:12px; border-radius:20px} }
+    @media(max-width:560px){ .result{grid-template-columns:70px minmax(0,1fr) 70px;gap:9px}.result .thumb{width:70px}.track{grid-template-columns:24px 64px minmax(0,1fr) 28px;gap:8px;padding:8px}.track .thumb{width:64px}.now{grid-template-columns:1fr}.controls{flex-wrap:wrap}.open{width:100%;margin-left:0}.tools{grid-template-columns:1fr}.mini-row .mini-btn{flex:1} }
   </style>
 </head>
 <body>
@@ -100,13 +149,14 @@
           </button>
         </form>
         <div class="top-actions">
+          <a class="btn primary icon-btn" id="loginSoop" href="https://login.sooplive.co.kr/afreeca/login.php" target="_blank" rel="noopener" aria-label="SOOP 로그인" title="SOOP 로그인"><span class="soop-mark">S<span class="dot"></span><span class="dot"></span>P</span></a>
           <button class="btn" id="clearBtn" type="button">새로 담기</button>
           <button class="btn primary" id="shareBtn" type="button">링크 복사</button>
         </div>
       </header>
-      <main class="content">
+      <main class="content" id="content">
         <section class="player" aria-label="플레이어">
-          <div class="stage"><iframe id="player" title="SOOP 클립 플레이어" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
+          <div class="stage"><video id="player" title="SOOP 클립 플레이어" controls playsinline preload="metadata"></video></div>
           <div class="now">
             <div><div class="label">Now playing</div><h1 id="nowTitle">재생할 클립이 없습니다</h1><div class="creator" id="nowCreator">검색해서 클립을 담아보세요</div></div>
             <div class="length" id="nowLength">0:00</div>
@@ -121,8 +171,31 @@
         </section>
         <aside class="side" aria-label="검색과 플레이리스트">
           <div class="recent" id="recentSearches"></div>
-          <div class="panel results" id="results"></div>
-          <div class="section-head"><div><h2>담아둔 클립</h2><div class="sub" id="countText">0개</div></div></div>
+          <div class="tools">
+            <div class="sub">내 플리</div>
+            <button class="mini-btn" id="newPlaylistBtn" type="button">+ 새 플리</button>
+          </div>
+          <div class="panel playlists" id="playlistList"></div>
+          <div class="section-head">
+            <div>
+              <input class="playlist-title" id="playlistName" maxlength="32" placeholder="내 플리 이름" />
+              <div class="sub" id="countText">0개</div>
+            </div>
+          </div>
+          <div class="tools">
+            <input class="mini-input" id="playlistSearch" placeholder="담아둔 클립 안에서 찾기" />
+            <select class="mini-select" id="trackSort" aria-label="플리 정렬">
+              <option value="manual">정렬: 담은순</option>
+              <option value="title">정렬: 제목순</option>
+              <option value="duration-short">정렬: 짧은순</option>
+              <option value="duration-long">정렬: 긴순</option>
+            </select>
+            <div class="mini-row">
+              <button class="mini-btn" id="exportBtn" type="button">내보내기</button>
+              <button class="mini-btn" id="importBtn" type="button">불러오기</button>
+              <input class="hidden-file" id="importFile" type="file" accept="application/json" />
+            </div>
+          </div>
           <div class="panel queue" id="trackList"></div>
           <details>
             <summary>링크로 직접 담기</summary>
@@ -138,42 +211,167 @@
       </main>
     </div>
   </div>
+  <section class="search-drawer" id="searchDrawer" aria-label="검색 결과">
+    <div class="search-head">
+      <div><strong id="searchTitle">검색 결과</strong><span id="searchMeta">클립을 골라 플리에 담아보세요</span></div>
+      <div class="mini-row">
+        <select class="mini-select" id="resultSort" aria-label="검색 결과 정렬">
+          <option value="relevance">관련순</option>
+          <option value="views">조회수순</option>
+          <option value="short">짧은순</option>
+          <option value="long">긴순</option>
+        </select>
+        <button class="mini-btn" id="onlyStreamerBtn" type="button">같은 스트리머</button>
+        <button class="search-close" id="searchClose" type="button" aria-label="검색 결과 닫기">×</button>
+      </div>
+    </div>
+    <div class="panel results search-results" id="results"></div>
+  </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal" id="playlistModal" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title" id="modalTitle">플리에 담기</div>
+          <div class="sheet-sub" id="modalClipTitle"></div>
+        </div>
+        <button class="sheet-close" id="modalClose" type="button" aria-label="닫기">×</button>
+      </div>
+      <div class="sheet-body" id="modalPlaylistList"></div>
+      <div class="sheet-new">
+        <input class="mini-input" id="modalNewName" placeholder="새 플리 이름" />
+        <button class="mini-btn" id="modalNewBtn" type="button">만들고 담기</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
   <script>
     const sample={id:"206891411",url:"https://vod.sooplive.com/player/206891411",title:"연애 끝 - 떵규(원곡:하동연)",creator:"떵규_",duration:218,thumb:"https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=clip_20260912_523_84ae8a9b-4b18-4a98-aa65-f14e6b74deb7_43073523_r&column=2&t=1789322387"};
     const storeKey="soop-playlist:v2";
+    const libraryKey="soop-playlist:library:v1";
+    const nameKey="soop-playlist:name";
     const recentKey="soop-playlist:recent-searches";
-    const ids=["player","nowTitle","nowCreator","nowLength","trackList","countText","prevBtn","nextBtn","shuffleBtn","repeatBtn","shareBtn","railShare","clearBtn","openSoop","searchForm","searchInput","results","recentSearches","manualForm","toast"];
+    const trackSortKey="soop-playlist:track-sort";
+    const playbackStateKey="soop-playlist:playback-state";
+    const searchCacheKey="soop-playlist:search-cache:v1";
+    const clipCacheKey="soop-playlist:clip-cache:v1";
+    const SEARCH_CACHE_TTL=4*60*1000;
+    const CLIP_CACHE_TTL=90*60*1000;
+    const SEARCH_MAX_CACHE=24;
+    const CLIP_MAX_CACHE=100;
+    const SEARCH_RENDER_LIMIT=45;
+    const DEBOUNCE_MS=220;
+    const ids=["content","player","nowTitle","nowCreator","nowLength","trackList","countText","prevBtn","nextBtn","shuffleBtn","repeatBtn","shareBtn","railShare","clearBtn","openSoop","searchForm","searchInput","results","recentSearches","manualForm","toast","playlistName","playlistSearch","resultSort","onlyStreamerBtn","trackSort","exportBtn","importBtn","importFile","playlistList","newPlaylistBtn","searchDrawer","searchTitle","searchMeta","searchClose","playlistModal","modalTitle","modalClose","modalPlaylistList","modalClipTitle","modalNewName","modalNewBtn"];
     const els=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
-    let tracks=[],current=0,repeat=false,shuffle=false,lastResults=[],recentSearches=[];
+    const now=Date.now;
+    const searchCache=new Map();
+    const clipCache=new Map();
+    const searchInFlight=new Map();
+    let playlists=[],activePlaylistId="",tracks=[],current=0,repeat=false,shuffle=false,lastResults=[],recentSearches=[],playlistName="ddung 플리",playlistQuery="",onlyCurrentStreamer=false,dragIndex=null,pendingTrack=null,advanceDeadline=0,advanceTimer=0,advanceTrackId="",advanceLock=false,restorePosition=0,undoToken=0,lastPlaybackSave=0,hlsPlayer=null,loadToken=0,trackSortMode=localStorage.getItem(trackSortKey)||"manual",searchDebounceTimer=0,lastSearchedQuery="",progressMonitorTimer=0;
     function fmt(sec){sec=Math.max(0,Math.round(Number(sec)||0));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
     function parseTime(value){const p=String(value||"").trim().split(":").map(Number);if(p.length===2&&p.every(Number.isFinite))return p[0]*60+p[1];if(p.length===3&&p.every(Number.isFinite))return p[0]*3600+p[1]*60+p[2];return Number(value)||0}
     function cleanUrl(url){const m=String(url||"").match(/player\/(\d+)/);return m?"https://vod.sooplive.com/player/"+m[1]:""}
     function escapeHtml(value){return String(value||"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]))}
     function encode(data){const bytes=new TextEncoder().encode(JSON.stringify(data));let raw="";bytes.forEach(b=>raw+=String.fromCharCode(b));return btoa(raw).replaceAll("+","-").replaceAll("/","_").replaceAll("=","")}
     function decode(value){value=value.replaceAll("-","+").replaceAll("_","/");while(value.length%4)value+="=";const bytes=Uint8Array.from(atob(value),c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes))}
+    function normalizeQuery(value){return String(value||"").replace(/\s+/g," ").trim().toLowerCase()}
+    function pruneCache(map,max){if(map.size<=max)return;const cut=Array.from(map.entries()).sort((a,b)=>a[1].savedAt-b[1].savedAt).slice(0,map.size-max);cut.forEach(([key])=>map.delete(key))}
+    function restoreCache(map,key,max){try{const raw=localStorage.getItem(key);if(!raw)return;const now=now();const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=="object")return;Object.entries(parsed).forEach(([query,item])=>{if(!item||!item.savedAt||!item.ttl||now-item.savedAt>item.ttl)return;map.set(query,item)});pruneCache(map,max)}catch(e){}}
+    function persistCache(map,key){try{const payload=Object.fromEntries(Array.from(map.entries()).map(([query,item])=>[query,item]));localStorage.setItem(key,JSON.stringify(payload))}catch(e){}}
+    function getCachedTrackInfo(id){const item=clipCache.get(id);if(!item||!item.savedAt||!item.ttl)return null;if(now()-item.savedAt>item.ttl)return null;return item.data}
+    function cacheTrackInfo(id,data){if(!id||!data)return;clipCache.set(id,{savedAt:now(),ttl:CLIP_CACHE_TTL,data});pruneCache(clipCache,CLIP_MAX_CACHE);persistCache(clipCache,clipCacheKey)}
+    function getCachedResults(query){const item=searchCache.get(query);if(!item||!item.savedAt||!item.ttl)return null;if(now()-item.savedAt>item.ttl)return null;return item.data}
+    function cacheResults(query,data){if(!query)return;searchCache.set(query,{savedAt:now(),ttl:SEARCH_CACHE_TTL,data});pruneCache(searchCache,SEARCH_MAX_CACHE);persistCache(searchCache,searchCacheKey)}
     function normalizeTrack(track){const url=cleanUrl(track.url||"");const id=track.id||(url.match(/player\/(\d+)/)||[])[1];if(!id)return null;return{id:String(id),url:"https://vod.sooplive.com/player/"+id,title:String(track.title||"SOOP 클립").trim(),creator:String(track.creator||"SOOP").trim(),duration:Math.max(1,Number(track.duration||track.durationSeconds||track.end||300)),thumb:String(track.thumb||"").replace(/^http:\/\//,"https://")}}
-    function loadTracks(){try{if(location.hash.slice(1)){const shared=decode(location.hash.slice(1)).map(normalizeTrack).filter(Boolean);if(shared.length)return shared}}catch(e){showToast("공유 링크를 읽지 못했어요.")}try{const saved=JSON.parse(localStorage.getItem(storeKey)||"[]").map(normalizeTrack).filter(Boolean);if(saved.length)return saved}catch(e){}return[sample]}
-    function saveTracks(){localStorage.setItem(storeKey,JSON.stringify(tracks))}
-    function embed(track){return "https://vod.sooplive.com/player/"+track.id+"/embed?autoPlay=false&showChat=false&mutePlay=false"}
-    function render(loadFrame=true){const track=tracks[current];els.countText.textContent=tracks.length+"개";els.trackList.innerHTML="";if(!tracks.length)els.trackList.innerHTML='<div class="empty">마음에 드는 클립을 담으면 여기에 차곡차곡 모여요.</div>';tracks.forEach((item,index)=>{const row=document.createElement("div");row.className="track"+(index===current?" current":"");row.setAttribute("role","button");row.tabIndex=0;row.innerHTML='<span class="num">'+(index===current?"♪":index+1)+'</span><img class="thumb" src="'+escapeHtml(item.thumb)+'" alt=""><span><span class="title">'+escapeHtml(item.title)+'</span><span class="meta">'+escapeHtml(item.creator)+" · "+fmt(item.duration)+'</span></span><button class="remove" type="button" aria-label="삭제">×</button>';row.addEventListener("click",event=>{if(event.target.closest(".remove")){tracks.splice(index,1);if(current>=tracks.length)current=Math.max(0,tracks.length-1);saveTracks();render();renderResults();showToast("플리에서 뺐어요.");return}current=index;render()});row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();current=index;render()}});els.trackList.appendChild(row)});if(!track){els.player.removeAttribute("src");els.nowTitle.textContent="재생할 클립이 없습니다";els.nowCreator.textContent="검색해서 클립을 담아보세요";els.nowLength.textContent="0:00";els.openSoop.href="#";return}els.nowTitle.textContent=track.title;els.nowCreator.textContent=track.creator||"SOOP";els.nowLength.textContent=fmt(track.duration);els.openSoop.href=track.url;if(loadFrame)els.player.src=embed(track);els.shuffleBtn.classList.toggle("active",shuffle);els.repeatBtn.classList.toggle("active",repeat)}
-    function renderResults(){els.results.innerHTML="";if(!lastResults.length)return;lastResults.forEach(item=>{const exists=tracks.some(track=>track.id===item.id);const row=document.createElement("div");row.className="result";row.innerHTML='<img class="thumb" src="'+escapeHtml(item.thumb)+'" alt=""><span><span class="title">'+escapeHtml(item.title)+'</span><span class="meta">'+escapeHtml(item.creator)+" · "+fmt(item.duration)+(item.views?" · 조회 "+item.views:"")+'</span></span><button class="tiny '+(exists?"added":"")+'" type="button">'+(exists?"✓ 담겼어요":"+ 담기")+"</button>";row.querySelector("button").addEventListener("click",()=>addTrack(item));els.results.appendChild(row)})}
+    function makeId(){return "pl_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7)}
+    function normalizePlaylist(pl){const list=(pl.tracks||[]).map(normalizeTrack).filter(Boolean);return{id:String(pl.id||makeId()),title:String(pl.title||pl.name||"새 플리").slice(0,32),tracks:list,current:Math.max(0,Number(pl.current)||0)}}
+    function activePlaylist(){return playlists.find(pl=>pl.id===activePlaylistId)||playlists[0]}
+    function restoreTrackSort(){if(els.trackSort){els.trackSort.value=trackSortMode}}
+    function syncActive(){const pl=activePlaylist();if(!pl){const first={id:makeId(),title:"ddung 플리",tracks:[sample],current:0};playlists=[first];activePlaylistId=first.id;return syncActive()}activePlaylistId=pl.id;tracks=pl.tracks;current=Math.min(pl.current||0,Math.max(0,tracks.length-1));playlistName=pl.title}
+    function savePlaybackState(){if(!tracks.length){localStorage.removeItem(playbackStateKey);return}try{localStorage.setItem(playbackStateKey,JSON.stringify({playlistId:activePlaylistId,trackId:tracks[current]?.id,time:Math.max(0,Math.floor(els.player.currentTime||0))}))}catch(e){}}
+    function applyPlaybackResume(){if(!tracks.length)return;try{const raw=localStorage.getItem(playbackStateKey);if(!raw)return;const state=JSON.parse(raw);if(!state||state.playlistId!==activePlaylistId)return;const idx=tracks.findIndex(item=>item.id===state.trackId);if(idx<0)return;current=Math.min(idx,tracks.length-1);restorePosition=Math.max(0,Number(state.time)||0)}catch(e){}}
+    function saveLibrary(){const pl=activePlaylist();if(pl){pl.title=playlistName;pl.tracks=tracks;pl.current=current}localStorage.setItem(libraryKey,JSON.stringify({activePlaylistId,playlists}));localStorage.setItem(storeKey,JSON.stringify(tracks));localStorage.setItem(nameKey,playlistName)}
+    function readShared(){try{if(!location.hash.slice(1))return null;const shared=decode(location.hash.slice(1));if(Array.isArray(shared))return{title:"공유 플리",tracks:shared.map(normalizeTrack).filter(Boolean)};return{title:String(shared.title||"공유 플리").slice(0,32),tracks:(shared.tracks||[]).map(normalizeTrack).filter(Boolean)}}catch(e){showToast("공유 링크를 읽지 못했어요.");return null}}
+    function loadLibrary(){const shared=readShared();if(shared?.tracks?.length){const pl={id:makeId(),title:shared.title,tracks:shared.tracks,current:0};playlists=[pl];activePlaylistId=pl.id;syncActive();return}try{const saved=JSON.parse(localStorage.getItem(libraryKey)||"{}");const list=(saved.playlists||[]).map(normalizePlaylist).filter(pl=>pl.tracks);if(list.length){playlists=list;activePlaylistId=saved.activePlaylistId||list[0].id;syncActive();return}}catch(e){}try{playlistName=localStorage.getItem(nameKey)||playlistName;const old=JSON.parse(localStorage.getItem(storeKey)||"[]").map(normalizeTrack).filter(Boolean);if(old.length){const pl={id:makeId(),title:playlistName,tracks:old,current:0};playlists=[pl];activePlaylistId=pl.id;syncActive();return}}catch(e){}const pl={id:makeId(),title:"ddung 플리",tracks:[sample],current:0};playlists=[pl];activePlaylistId=pl.id;syncActive()}
+    function loadTracks(){loadLibrary();restoreTrackSort();applyPlaybackResume();return tracks}
+    function saveTracks(){saveLibrary();renderPlaylists()}
+    function embed(track,auto=false){return "https://vod.sooplive.com/player/"+track.id+"/embed?autoPlay="+(auto?"true":"false")+"&showChat=false&mutePlay=false"}
+    function destroyHls(){if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}}
+    function applyClip(track,info,auto,seekPosition){if(!info?.hls&&!info?.mp4) throw new Error("no source");if(info.duration){track.duration=info.duration;els.nowLength.textContent=fmt(track.duration);saveTracks()}const src=info.hls||info.mp4;startProgressMonitor(track);const applySeek=()=>{if(!seekPosition||!Number.isFinite(els.player.duration)||els.player.duration<=0)return;const target=Math.min(seekPosition,els.player.duration-0.5);if(target>1)els.player.currentTime=target};const syncMetadata=()=>{if(Number.isFinite(els.player.duration)&&els.player.duration>1){const parsed=Math.max(1,Math.round(els.player.duration));if(parsed!==track.duration){track.duration=parsed;els.nowLength.textContent=fmt(track.duration);saveTracks()} }scheduleAdvance(track);startProgressMonitor(track)};if(src.includes(".m3u8")&&window.Hls&&Hls.isSupported()){hlsPlayer=new Hls({maxBufferLength:30});hlsPlayer.loadSource(src);hlsPlayer.attachMedia(els.player);hlsPlayer.on(Hls.Events.MANIFEST_PARSED,()=>{if(seekPosition)els.player.addEventListener("loadedmetadata",applySeek,{once:true});els.player.addEventListener("loadedmetadata",syncMetadata,{once:true});if(auto)els.player.play().catch(()=>showToast("재생 버튼을 한 번 눌러주세요."))})}else{els.player.src=src;els.player.load();if(seekPosition)els.player.addEventListener("loadedmetadata",applySeek,{once:true});els.player.addEventListener("loadedmetadata",syncMetadata,{once:true});if(auto)els.player.play().catch(()=>showToast("재생 버튼을 한 번 눌러주세요."))}}
+    async function loadPlayable(track,auto=true){const token=++loadToken;destroyHls();els.player.pause();els.player.removeAttribute("src");els.player.load();const seekPosition=restorePosition;if(restorePosition){restorePosition=0}try{const cache=getCachedTrackInfo(track.id);if(cache){if(token===loadToken)applyClip(track,cache,auto,seekPosition);return}const response=await fetch("/.netlify/functions/clip?id="+encodeURIComponent(track.id));if(!response.ok)throw new Error("clip api failed");const info=await response.json();if(token!==loadToken)return;cacheTrackInfo(track.id,info);if(token!==loadToken)return;applyClip(track,info,auto,seekPosition)}catch(error){if(token!==loadToken)return;console.warn(error);els.player.poster=track.thumb||"";showToast("직접 재생을 못 해서 SOOP로 열어주세요.");scheduleAdvance(track)}}
+    function clearProgressMonitor(){if(progressMonitorTimer){clearInterval(progressMonitorTimer);progressMonitorTimer=0}}
+    function clearAdvanceTimer(){if(advanceTimer){clearTimeout(advanceTimer);advanceTimer=0}advanceDeadline=0;advanceTrackId="";clearProgressMonitor()}
+    function advanceNow(){if(advanceLock||!tracks.length)return;advanceLock=true;if(repeat){render(true,true)}else{next(true)}setTimeout(()=>advanceLock=false,900)}
+    function startProgressMonitor(track){clearProgressMonitor();if(!track||!Number.isFinite(Number(track.duration))){return}const trackId=track.id;progressMonitorTimer=setInterval(()=>{if(advanceLock||!tracks.length)return;const currentTrack=tracks[current];if(!currentTrack||currentTrack.id!==trackId)return;if(els.player.readyState<2||els.player.paused)return;const expected=Number.isFinite(els.player.duration)&&els.player.duration>0?els.player.duration:Number(currentTrack.duration)||0;if(!Number.isFinite(expected)||expected<=1)return;const nowTime=Number.isFinite(els.player.currentTime)?els.player.currentTime:0;if(nowTime>=expected-0.35)advanceNow()},400)}
+    function scheduleAdvance(track){clearAdvanceTimer();if(!track||!track.duration){return}const duration=Number(track.duration)||0;if(!Number.isFinite(duration)||duration<=0){return}const guard=duration>30?3500:1200;const delay=Math.max(1500,duration*1000-guard);advanceTrackId=track.id;advanceDeadline=now()+delay;advanceTimer=setTimeout(()=>{if(advanceLock||!tracks.length)return;const currentTrack=tracks[current];if(!currentTrack||currentTrack.id!==advanceTrackId)return;if(repeat)showToast("클립 반복 재생");advanceNow()},delay+800)}
+    function restartAdvanceFromNow(notify=false){const track=tracks[current];if(track){scheduleAdvance(track);if(notify)showToast("이 클립 끝나면 다음으로 넘어가요.")}}
+    function handleEnded(){if(advanceLock||!tracks.length)return;advanceNow()}
+    function handleTimeUpdate(){const v=els.player;if(!v||advanceLock)return;const track=tracks[current];if(!track) return;if(Date.now()-lastPlaybackSave>1400){savePlaybackState();lastPlaybackSave=Date.now()}const expected=Number.isFinite(v.duration)&&v.duration>1?v.duration:Number(track.duration)||0;if(!Number.isFinite(expected)||expected<=1)return;if(v.currentTime>=expected-.45)advanceNow()}
+    function deletePlaylist(id){if(playlists.length<=1){showToast("플리는 하나 이상 있어야 해요.");return}const target=playlists.find(pl=>pl.id===id);if(!target)return;playlists=playlists.filter(pl=>pl.id!==id);if(activePlaylistId===id)activePlaylistId=playlists[0].id;syncActive();saveLibrary();render();renderResults();showToast("'"+target.title+"' 플리를 삭제했어요.")}
+    function renderPlaylists(){els.playlistList.innerHTML="";playlists.forEach(pl=>{const btn=document.createElement("button");btn.className="plist"+(pl.id===activePlaylistId?" active":"");btn.type="button";btn.innerHTML='<span class="plist-name">'+escapeHtml(pl.title)+'</span><span class="plist-count">'+pl.tracks.length+'개</span><span class="plist-del" role="button" aria-label="플리 삭제">×</span>';btn.addEventListener("click",event=>{if(event.target.closest(".plist-del")){event.stopPropagation();deletePlaylist(pl.id);return}const old=activePlaylist();if(old){old.current=current;old.title=playlistName}activePlaylistId=pl.id;syncActive();saveLibrary();render();renderResults()});els.playlistList.appendChild(btn)})}
+    function filteredTracks(){const q=playlistQuery.trim().toLowerCase();const base=tracks.map((item,index)=>({item,index})).filter(({item})=>!q||(item.title+" "+item.creator).toLowerCase().includes(q));if(trackSortMode==="title")return base.sort((a,b)=>a.item.title.localeCompare(b.item.title,"ko"));if(trackSortMode==="duration-short")return base.sort((a,b)=>Number(a.item.duration)-Number(b.item.duration));if(trackSortMode==="duration-long")return base.sort((a,b)=>Number(b.item.duration)-Number(a.item.duration));return base}
+    function scheduleUndoDelete(payload){const token=++undoToken;const timer=setTimeout(()=>{if(undoToken===token)undoToken=0},4500);showToast(payload.message,"되돌리기",()=>{if(undoToken!==token)return;undoToken=0;clearTimeout(timer);const pl=activePlaylist();if(!pl)return;const idx=Math.min(payload.index,pl.tracks.length);pl.tracks.splice(idx,0,payload.track);tracks=pl.tracks;current=payload.current;saveTracks();render();renderResults();showToast("삭제를 되돌렸어요.")},4500)}
+    function moveTrack(from,to){if(from===to||from<0||to<0)return;const [moved]=tracks.splice(from,1);tracks.splice(to,0,moved);if(current===from)current=to;else if(from<current&&to>=current)current--;else if(from>current&&to<=current)current++;saveTracks();render(false);showToast("순서를 바꿨어요.")}
+    function render(loadFrame=true,auto=true){syncActive();renderPlaylists();const track=tracks[current];els.playlistName.value=playlistName;els.countText.textContent=tracks.length+"개 · 드래그로 순서 변경";els.trackList.innerHTML="";const view=filteredTracks();if(!tracks.length)els.trackList.innerHTML='<div class="empty">검색 결과에서 담기를 누르고, 이 플리에 저장해보세요.</div>';else if(!view.length)els.trackList.innerHTML='<div class="empty">플리 안에서 맞는 클립을 못 찾았어요.</div>';view.forEach(({item,index})=>{const row=document.createElement("div");row.className="track"+(index===current?" current":"");row.setAttribute("role","button");row.draggable=true;row.tabIndex=0;row.innerHTML='<span class="num">'+(index===current?"♪":index+1)+'</span><img class="thumb" src="'+escapeHtml(item.thumb)+'" alt=""><span><span class="title">'+escapeHtml(item.title)+'</span><span class="meta">'+escapeHtml(item.creator)+" · "+fmt(item.duration)+'</span></span><button class="remove" type="button" aria-label="삭제">×</button>';row.addEventListener("dragstart",event=>{dragIndex=index;row.classList.add("dragging");event.dataTransfer.effectAllowed="move"});row.addEventListener("dragend",()=>{dragIndex=null;row.classList.remove("dragging");document.querySelectorAll(".drop-target").forEach(el=>el.classList.remove("drop-target"))});row.addEventListener("dragover",event=>{event.preventDefault();row.classList.add("drop-target")});row.addEventListener("dragleave",()=>row.classList.remove("drop-target"));row.addEventListener("drop",event=>{event.preventDefault();row.classList.remove("drop-target");moveTrack(dragIndex,index)});row.addEventListener("click",event=>{if(event.target.closest(".remove")){const removed=tracks[index];if(!removed)return;const nextCurrent=current===index?Math.max(0,index-1):current;if(current>index)current--;tracks.splice(index,1);if(current>=tracks.length)current=Math.max(0,tracks.length-1);saveTracks();render();renderResults();scheduleUndoDelete({message:"플리에서 뺐어요.",track:removed,index:Math.min(index,tracks.length),current:Math.min(nextCurrent,tracks.length?tracks.length-1:0)});return}current=index;saveTracks();savePlaybackState();render(true,true)});row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();current=index;saveTracks();render(true,true)}});els.trackList.appendChild(row)});if(!track){clearAdvanceTimer();destroyHls();els.player.removeAttribute("src");els.player.load();els.nowTitle.textContent="재생할 클립이 없습니다";els.nowCreator.textContent="검색해서 클립을 담아보세요";els.nowLength.textContent="0:00";els.openSoop.href="#";return}els.nowTitle.textContent=track.title;els.nowCreator.textContent=track.creator||"SOOP";els.nowLength.textContent=fmt(track.duration);els.openSoop.href=track.url;els.player.poster=track.thumb||"";if(loadFrame)loadPlayable(track,auto);els.shuffleBtn.classList.toggle("active",shuffle);els.repeatBtn.classList.toggle("active",repeat)}
+    function sortedResults(){let list=[...lastResults];if(onlyCurrentStreamer&&tracks[current])list=list.filter(item=>item.creator===tracks[current].creator);const mode=els.resultSort.value;if(mode==="views")list.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));if(mode==="short")list.sort((a,b)=>a.duration-b.duration);if(mode==="long")list.sort((a,b)=>b.duration-a.duration);return list}
+    function closeSearch(){els.searchDrawer.classList.remove("show")}
+    function renderResults(){els.results.innerHTML="";const list=sortedResults();els.onlyStreamerBtn.classList.toggle("active",onlyCurrentStreamer);if(!lastResults.length)return;if(!list.length){els.results.innerHTML='<div class="empty">필터에 맞는 클립이 없어요.</div>';els.searchMeta.textContent="필터에 맞는 클립이 없어요.";return}const sliced=list.slice(0,SEARCH_RENDER_LIMIT);els.searchMeta.textContent=sliced.length+(list.length>sliced.length?" / "+list.length:"")+"개 클립 · 담기 누르면 플리 선택";sliced.forEach(item=>{const exists=tracks.some(track=>track.id===item.id);const row=document.createElement("div");row.className="result";row.innerHTML='<img class="thumb" src="'+escapeHtml(item.thumb)+'" alt=""><span><span class="title">'+escapeHtml(item.title)+'</span><span class="meta">'+escapeHtml(item.creator)+" · "+fmt(item.duration)+(item.views?" · 조회 "+item.views:"")+'</span></span><button class="tiny '+(exists?"added":"")+'" type="button">'+(exists?"✓ 담겼어요":"+ 담기")+"</button>";row.querySelector("button").addEventListener("click",()=>addTrack(item,true));els.results.appendChild(row)})}
     function loadRecentSearches(){try{return JSON.parse(localStorage.getItem(recentKey)||"[]").filter(Boolean).slice(0,5)}catch(e){return[]}}
     function saveRecentSearch(query){recentSearches=[query,...recentSearches.filter(item=>item!==query)].slice(0,5);localStorage.setItem(recentKey,JSON.stringify(recentSearches));renderRecentSearches()}
-    function renderRecentSearches(){els.recentSearches.innerHTML="";els.recentSearches.classList.toggle("show",recentSearches.length>0);recentSearches.forEach(query=>{const chip=document.createElement("button");chip.className="chip";chip.type="button";chip.textContent=query;chip.addEventListener("click",()=>{els.searchInput.value=query;searchClips(query)});els.recentSearches.appendChild(chip)})}
-    function addTrack(item){const track=normalizeTrack(item);if(!track)return;if(tracks.some(t=>t.id===track.id)){showToast("이미 담아둔 클립이에요.");return}tracks.push(track);current=tracks.length-1;saveTracks();render();renderResults();showToast("플리에 담았어요.")}
-    function soopSearch(query){return new Promise((resolve,reject)=>{const callback="soopSearch_"+Date.now()+"_"+Math.random().toString(36).slice(2);const params=new URLSearchParams({callback,l:"DF",m:"vodSearch",w:"webk",isMobile:"0",szType:"json",c:"UTF-8",v:"5.0",szKeyword:query,nPageNo:"1",nListCnt:"20",szFileType:"CLIP",szTerm:"1year",tab:"VOD",location:"total_search"});const script=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("timeout"))},9000);function cleanup(){clearTimeout(timer);delete window[callback];script.remove()}window[callback]=data=>{cleanup();resolve(data)};script.onerror=()=>{cleanup();reject(new Error("jsonp failed"))};script.src="https://sch.sooplive.com/api.php?"+params.toString();document.head.appendChild(script)})}
+    function renderRecentSearches(){els.recentSearches.innerHTML="";els.recentSearches.classList.toggle("show",recentSearches.length>0);recentSearches.forEach(query=>{const chip=document.createElement("button");chip.className="chip";chip.type="button";chip.innerHTML='<span>'+escapeHtml(query)+'</span><span class="chip-x" role="button" aria-label="'+escapeHtml(query)+' 삭제">×</span>';chip.addEventListener("click",event=>{if(event.target.closest(".chip-x")){event.stopPropagation();recentSearches=recentSearches.filter(item=>item!==query);localStorage.setItem(recentKey,JSON.stringify(recentSearches));renderRecentSearches();showToast("최근 검색어를 지웠어요.");return}els.searchInput.value=query;runSearchWithDebounce(query)});els.recentSearches.appendChild(chip)})}
+    function openPlaylistModal(track){pendingTrack=track;els.modalTitle.textContent=track?"플리에 담기":"새 플리 만들기";els.modalClipTitle.textContent=track?track.title:"이름을 정하고 새 플리를 만들어보세요.";els.modalNewName.value="";els.modalNewName.placeholder=track?"새 플리 이름":"플리 이름";els.modalNewBtn.textContent=track?"만들고 담기":"만들기";renderModalPlaylists();els.playlistModal.classList.add("show");els.playlistModal.setAttribute("aria-hidden","false");setTimeout(()=>els.modalNewName.focus(),80)}
+    function closePlaylistModal(){pendingTrack=null;els.playlistModal.classList.remove("show");els.playlistModal.setAttribute("aria-hidden","true")}
+    function renderModalPlaylists(){els.modalPlaylistList.innerHTML="";if(!pendingTrack){els.modalPlaylistList.innerHTML='<div class="empty">아래에 이름을 입력해서 새 플리를 만들 수 있어요.</div>';return}playlists.forEach(pl=>{const btn=document.createElement("button");btn.className="pick";btn.type="button";const exists=pendingTrack&&pl.tracks.some(t=>t.id===pendingTrack.id);btn.innerHTML='<span><span class="title">'+escapeHtml(pl.title)+'</span><span class="meta">'+pl.tracks.length+'개'+(exists?" · 이미 담김":"")+'</span></span><span>'+(exists?"✓":"+")+'</span>';btn.addEventListener("click",()=>{if(pendingTrack)addTrackToPlaylist(pendingTrack,pl)});els.modalPlaylistList.appendChild(btn)})}
+    function addTrackToPlaylist(track,target){if(!track||!target)return;if(target.tracks.some(t=>t.id===track.id)){showToast("이미 그 플리에 담겨 있어요.");closeSearch();closePlaylistModal();return}const wasEmpty=target.tracks.length===0;target.tracks.push(track);if(wasEmpty)target.current=0;if(target.id===activePlaylistId){tracks=target.tracks;current=target.current;saveTracks();render(wasEmpty);renderResults()}else{saveLibrary();renderPlaylists();renderResults()}showToast("'"+target.title+"'에 담았어요.");closeSearch();closePlaylistModal()}
+    function addTrack(item,choose=false){const track=normalizeTrack(item);if(!track)return;if(choose){openPlaylistModal(track);return}addTrackToPlaylist(track,activePlaylist())}
+    function soopSearch(query){const q=normalizeQuery(query);const cached=getCachedResults(q);if(cached){return Promise.resolve(cached)}const running=searchInFlight.get(q);if(running)return running.promise;const promise=new Promise((resolve,reject)=>{const callback="soopSearch_"+Date.now()+"_"+Math.random().toString(36).slice(2);const params=new URLSearchParams({callback,l:"DF",m:"vodSearch",w:"webk",isMobile:"0",szType:"json",c:"UTF-8",v:"5.0",szKeyword:q,nPageNo:"1",nListCnt:"20",szFileType:"CLIP",szTerm:"1year",tab:"VOD",location:"total_search"});const script=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("timeout"))},10000);function cleanup(){clearTimeout(timer);delete window[callback];script.remove();searchInFlight.delete(q)}window[callback]=data=>{cleanup();cacheResults(q,data);resolve(data)};script.onerror=()=>{cleanup();reject(new Error("jsonp failed"))};script.src="https://sch.sooplive.com/api.php?"+params.toString();document.head.appendChild(script)});searchInFlight.set(q,{promise}) ;return promise}
     function mapSoopItem(item){const id=String(item.title_no||"");if(!id)return null;const ms=Number(item.vod_duration||0);return{id,url:"https://vod.sooplive.com/player/"+id,title:item.title||item.b_title||"SOOP 클립",creator:item.original_user_nick||item.user_nick||"SOOP",duration:ms?Math.round(ms/1000):parseTime(item.duration),thumb:(item.thumbnail_path||item.mobile_thumbnail_path||item.webp_path||"").replace(/^http:\/\//,"https://"),views:item.view_cnt||item.vod_view_cnt||""}}
-    async function searchClips(query){const q=String(query||"").trim();if(!q)return;saveRecentSearch(q);els.results.innerHTML='<div class="empty">클립 찾는 중...</div>';try{const data=await soopSearch(q);lastResults=Array.isArray(data.DATA)?data.DATA.filter(item=>(item.file_type||item.type||"").toUpperCase()==="CLIP").map(mapSoopItem).filter(Boolean):[];if(!lastResults.length)els.results.innerHTML='<div class="empty">맞는 클립을 못 찾았어요.</div>';else renderResults()}catch(e){const link="https://www.sooplive.com/search?szKeyword="+encodeURIComponent(q);els.results.innerHTML='<div class="empty">SOOP 검색을 바로 열어 확인해 주세요.<br><br><a class="open" href="'+link+'" target="_blank" rel="noopener">SOOP에서 검색 열기</a></div>'}}
-    function next(){if(!tracks.length)return;if(!repeat){if(shuffle&&tracks.length>1){let n=current;while(n===current)n=Math.floor(Math.random()*tracks.length);current=n}else current=(current+1)%tracks.length}render()}
-    function prev(){if(!tracks.length)return;current=(current-1+tracks.length)%tracks.length;render()}
-    function share(){const url=location.origin+location.pathname+"#"+encode(tracks);history.replaceState(null,"",url);navigator.clipboard.writeText(url).then(()=>showToast("플리 링크를 복사했어요.")).catch(()=>prompt("아래 링크를 복사해 주세요.",url))}
-    function showToast(message){els.toast.textContent=message;els.toast.classList.add("show");setTimeout(()=>els.toast.classList.remove("show"),1900)}
-    els.searchForm.addEventListener("submit",event=>{event.preventDefault();searchClips(els.searchInput.value)});
-    els.nextBtn.addEventListener("click",next);els.prevBtn.addEventListener("click",prev);els.shuffleBtn.addEventListener("click",()=>{shuffle=!shuffle;render(false)});els.repeatBtn.addEventListener("click",()=>{repeat=!repeat;render(false)});els.shareBtn.addEventListener("click",share);els.railShare.addEventListener("click",share);
+    function runSearchWithDebounce(query){clearTimeout(searchDebounceTimer);const q=normalizeQuery(query);if(!q)return;searchDebounceTimer=setTimeout(()=>{searchClips(q)},DEBOUNCE_MS)}
+    async function searchClips(query){const q=normalizeQuery(query);if(!q)return;if(q===lastSearchedQuery){renderResults();return}saveRecentSearch(q);els.searchTitle.textContent='"'+q+'" 검색 결과';els.searchMeta.textContent="클립 찾는 중...";els.searchDrawer.classList.add("show");els.results.innerHTML='<div class="empty">클립 찾는 중...</div>';try{const data=await soopSearch(q);lastSearchedQuery=q;lastResults=Array.isArray(data.DATA)?data.DATA.filter(item=>(item.file_type||item.type||"").toUpperCase()==="CLIP").map(mapSoopItem).filter(Boolean):[];if(!lastResults.length){els.searchMeta.textContent="검색 결과 없음";els.results.innerHTML='<div class="empty">맞는 클립을 못 찾았어요.</div>'}else renderResults()}catch(e){const link="https://www.sooplive.com/search?szKeyword="+encodeURIComponent(q);els.searchMeta.textContent="SOOP 검색으로 확인";els.results.innerHTML='<div class="empty">SOOP 검색을 바로 열어 확인해 주세요.<br><br><a class="open" href="'+link+'" target="_blank" rel="noopener">SOOP에서 검색 열기</a></div>'}}
+    function next(auto=false){if(!tracks.length)return;if(shuffle&&tracks.length>1){let n=current;while(n===current)n=Math.floor(Math.random()*tracks.length);current=n}else current=(current+1)%tracks.length;saveTracks();render(true,auto)}
+    function prev(){if(!tracks.length)return;current=(current-1+tracks.length)%tracks.length;saveTracks();render(true,true)}
+    function share(){const url=location.origin+location.pathname+"#"+encode({title:playlistName,tracks});history.replaceState(null,"",url);navigator.clipboard.writeText(url).then(()=>showToast("플리 링크를 복사했어요.")).catch(()=>prompt("아래 링크를 복사해 주세요.",url))}
+    function exportPlaylist(){const blob=new Blob([JSON.stringify({title:playlistName,tracks},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(playlistName||"ddung-playli").replace(/[\\/:*?"<>|]/g,"_")+".json";a.click();URL.revokeObjectURL(a.href);showToast("플리를 파일로 저장했어요.")}
+    function importPlaylist(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const imported=(data.tracks||data).map(normalizeTrack).filter(Boolean);if(!imported.length)throw new Error("empty");playlistName=String(data.title||playlistName||"ddung 플리").slice(0,32);tracks=imported;current=0;saveTracks();render();renderResults();showToast("플리를 불러왔어요.")}catch(e){showToast("불러올 수 없는 파일이에요.")}};reader.readAsText(file)}
+    function showToast(message,actionText,actionHandler,duration=1900){els.toast.innerHTML=escapeHtml(message);els.toast.classList.add("show");if(typeof actionText==="string"&&actionText&&typeof actionHandler==="function"){const btn=document.createElement("button");btn.className="toast-action";btn.type="button";btn.textContent=actionText;btn.addEventListener("click",()=>{clearTimeout(els.toast.__timer);els.toast.classList.remove("show");actionHandler()});els.toast.appendChild(btn)}clearTimeout(els.toast.__timer);els.toast.__timer=setTimeout(()=>{els.toast.classList.remove("show")},duration);}
+    els.searchForm.addEventListener("submit",event=>{event.preventDefault();runSearchWithDebounce(els.searchInput.value)});
+    els.searchClose.addEventListener("click",closeSearch);
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeSearch();closePlaylistModal();return}
+      const target=event.target;
+      if(target.tagName==="INPUT"||target.tagName==="TEXTAREA"||target.isContentEditable)return;
+      if(event.code==="Space"){event.preventDefault();if(els.player.paused)els.player.play().catch(()=>{});else els.player.pause()}
+      if(event.key==="ArrowRight")next(true);
+      if(event.key==="ArrowLeft")prev();
+      if((event.key==="n"||event.key==="N")&&event.shiftKey)next(true);
+      if((event.key==="p"||event.key==="P")&&event.shiftKey)prev();
+      if(event.key==="s"||event.key==="S"){els.shuffleBtn.click()}
+      if(event.key==="r"||event.key==="R"){els.repeatBtn.click()}
+    });
+    els.player.addEventListener("ended",handleEnded);
+    els.player.addEventListener("timeupdate",handleTimeUpdate);
+    els.player.addEventListener("play",()=>restartAdvanceFromNow(false));
+    els.player.addEventListener("pause",savePlaybackState);
+    window.addEventListener("beforeunload",savePlaybackState);
+    els.nextBtn.addEventListener("click",()=>next(true));els.prevBtn.addEventListener("click",prev);els.shuffleBtn.addEventListener("click",()=>{shuffle=!shuffle;render(false)});els.repeatBtn.addEventListener("click",()=>{repeat=!repeat;render(false)});els.shareBtn.addEventListener("click",share);els.railShare.addEventListener("click",share);
     els.clearBtn.addEventListener("click",()=>{tracks=[];current=0;saveTracks();render();renderResults()});
+    function createPlaylist(title,activate=true){const name=String(title||"").trim();if(!name)return null;const pl={id:makeId(),title:name.slice(0,32),tracks:[],current:0};const old=activePlaylist();if(old){old.current=current;old.title=playlistName}playlists.unshift(pl);if(activate){activePlaylistId=pl.id;syncActive()}saveLibrary();render();renderResults();showToast("새 플리를 만들었어요.");return pl}
+    els.newPlaylistBtn.addEventListener("click",()=>openPlaylistModal(null));
+    els.playlistName.addEventListener("input",()=>{playlistName=els.playlistName.value.trim()||"ddung 플리";const pl=activePlaylist();if(pl)pl.title=playlistName;saveTracks()});
+    els.playlistSearch.addEventListener("input",()=>{playlistQuery=els.playlistSearch.value;render(false)});
+    els.resultSort.addEventListener("change",renderResults);
+    if(els.trackSort){els.trackSort.value=trackSortMode;els.trackSort.addEventListener("change",()=>{trackSortMode=els.trackSort.value;localStorage.setItem(trackSortKey,trackSortMode);render(false)})}
+    els.onlyStreamerBtn.addEventListener("click",()=>{onlyCurrentStreamer=!onlyCurrentStreamer;renderResults()});
+    els.exportBtn.addEventListener("click",exportPlaylist);
+    els.importBtn.addEventListener("click",()=>els.importFile.click());
+    els.importFile.addEventListener("change",()=>{importPlaylist(els.importFile.files[0]);els.importFile.value=""});
+    els.modalClose.addEventListener("click",closePlaylistModal);
+    els.playlistModal.addEventListener("click",event=>{if(event.target===els.playlistModal)closePlaylistModal()});
+    els.modalNewBtn.addEventListener("click",()=>{const pl=createPlaylist(els.modalNewName.value,!pendingTrack);if(!pl){showToast("플리 이름을 입력해 주세요.");return}if(pendingTrack)addTrackToPlaylist(pendingTrack,pl);else closePlaylistModal()});
+    els.modalNewName.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();els.modalNewBtn.click()}});
     els.manualForm.addEventListener("submit",event=>{event.preventDefault();const fd=new FormData(event.currentTarget);const url=cleanUrl(fd.get("url"));const m=url.match(/player\/(\d+)/);const duration=parseTime(fd.get("duration"));if(!m||!duration||!String(fd.get("title")||"").trim()){showToast("주소, 제목, 길이를 확인해 주세요.");return}addTrack({id:m[1],url,title:fd.get("title"),creator:fd.get("creator")||"SOOP",duration,thumb:""});event.currentTarget.reset()});
     function registerWebTools(){const context=document.modelContext;if(!context?.registerTool)return;const report=e=>console.warn("WebMCP tool registration failed",e);Promise.resolve(context.registerTool({name:"read_soop_playlist",title:"플레이리스트 보기",description:"현재 SOOP 클립 플레이리스트를 읽습니다.",inputSchema:{type:"object",properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:false},execute(){return{count:tracks.length,currentIndex:tracks.length?current:null,tracks}}})).catch(report);Promise.resolve(context.registerTool({name:"add_soop_clip",title:"SOOP 클립 추가",description:"SOOP 클립을 현재 플레이리스트에 추가합니다.",inputSchema:{type:"object",properties:{url:{type:"string"},title:{type:"string"},creator:{type:"string"},durationSeconds:{type:"integer",minimum:1},thumb:{type:"string"}},required:["url","title","durationSeconds"],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute(input){const track=normalizeTrack({url:input.url,title:input.title,creator:input.creator,duration:input.durationSeconds,thumb:input.thumb});if(!track)throw new Error("올바른 클립 정보가 필요합니다.");addTrack(track);return{added:true,count:tracks.length}}})).catch(report)}
+    restoreCache(searchCache,searchCacheKey,SEARCH_MAX_CACHE);
+    restoreCache(clipCache,clipCacheKey,CLIP_MAX_CACHE);
     tracks=loadTracks();recentSearches=loadRecentSearches();render();renderRecentSearches();registerWebTools();
   </script>
 </body>
