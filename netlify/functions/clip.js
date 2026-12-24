@@ -11,14 +11,18 @@ function pruneCache() {
 
 exports.handler = async (event) => {
   const id = String(event.queryStringParameters?.id || "").replace(/\D/g, "");
+  const callbackName = String(event.queryStringParameters?.callback || "");
+  const callback = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/.test(callbackName) ? callbackName : "";
+  const send = (data, statusCode = 200) => callback ? javascript(callback, data, statusCode) : json(data, statusCode);
+
   if (!id) {
-    return json({ error: "missing id" }, 400);
+    return send({ error: "missing id" }, 400);
   }
 
   const now = Date.now();
   const cached = clipCache.get(id);
   if (cached && now < cached.expiresAt) {
-    return json(cached.payload);
+    return send(cached.payload);
   }
 
   const inFlightPromise = inFlight.get(id);
@@ -38,7 +42,7 @@ exports.handler = async (event) => {
       });
 
       if (!response.ok) {
-        return json({ error: "soop api failed", status: response.status }, 502);
+        return send({ error: "soop api failed", status: response.status }, 502);
       }
 
       const apiPayload = await response.json();
@@ -54,7 +58,7 @@ exports.handler = async (event) => {
       const mp4 = String(file?.mp4_path || "").replace(/^http:\/\//, "https://");
 
       if (!hls && !mp4) {
-        return json({ error: "no playable file" }, 404);
+        return send({ error: "no playable file" }, 404);
       }
 
       const clipPayload = {
@@ -70,9 +74,9 @@ exports.handler = async (event) => {
     clipCache.set(id, { payload: clipPayload, expiresAt: now + CACHE_TTL_MS, createdAt: now });
       pruneCache();
 
-      return json(clipPayload);
+      return send(clipPayload);
     } catch (error) {
-      return json({ error: String(error?.message || error) }, 500);
+      return send({ error: String(error?.message || error) }, 500);
     }
   })();
   inFlight.set(id, fetchWork);
@@ -84,6 +88,18 @@ exports.handler = async (event) => {
   }
 
 };
+
+function javascript(callback, data, statusCode = 200) {
+  return {
+    statusCode,
+    headers: {
+      "content-type": "application/javascript; charset=utf-8",
+      "access-control-allow-origin": "*",
+      "cache-control": "public, max-age=3600",
+    },
+    body: `${callback}(${JSON.stringify(data)});`,
+  };
+}
 
 function json(data, statusCode = 200) {
   return {
